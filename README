@@ -39,6 +39,19 @@ Models are compared against a simple median baseline. The final model will be us
 
 ## Reproducing
 
-Code runs on Kaggle notebooks with the dataset attached via **Add Input**.
-Each phase uses the output of the previous phase as its input.
+Code runs on Kaggle notebooks (one notebook per phase). Inputs are attached with **Add Input**; a notebook's output becomes available to the next phases only after **Save Version → Save & Run All**.
+
+| Phase | Inputs (Add Input) |
+|---|---|
+| 0 | `usdot/flight-delays` dataset |
+| 1 | Phase 0 output (`flights.parquet`), `usdot/flight-delays` |
+| 2 | Phase 0 output (`flights.parquet`), `usdot/flight-delays` |
+| 3 | Phase 2 output (`flights_fixed.parquet`) |
+| 4 | Phase 3 output (`train/val.parquet`) |
+| 5, 6, 6b | Phase 3 output, Phase 4 output (`preprocess.py`) |
+| 7 | Phase 3, Phase 4, Phase 6b output (`features.py`) |
+| 8 | Phase 3, Phase 4, Phase 6b, Phase 7 output (`phase7_test_predictions.parquet`), `usdot/flight-delays` |
+
+**Always attach the latest saved version of an input.** Kaggle pins the version that was attached; after re-running an earlier phase, update the input version in the next notebook (an old Phase 3 version once gave Phase 5 the old month-based split).
+Shared code lives in one place: `src/preprocess.py`, `src/features.py`, `src/predict.py`.
 Library versions: [requirements.txt](requirements.txt). Random seed: `42`.
