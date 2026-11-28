@@ -50,6 +50,8 @@ On the same route, airlines can have different schedules, so a table per airline
 
 Adding the airline reduces the error by only ~0.4 min. Most of the remaining difference comes from schedules changing with the time of day on the same route, which neither table captures. This is very small compared with the model's own error (~17.7 min), so the **simpler route-only table is kept**.
 
+**Limitation — Arizona and Hawaii:** these states do not use daylight saving time, so the clock difference to most other airports changes by one hour between summer and winter. The route table keeps one median offset for the whole year, so for these routes the estimated arrival time can be **one hour off** in part of the year. The delay prediction is hardly affected (arrival hour is a minor feature), but the website should label the arrival time as an *estimated local time*.
+
 ---
 
 ## 8.5 Lists for the website
@@ -66,11 +68,13 @@ Adding the airline reduces the error by only ~0.4 min. Most of the remaining dif
 |---|---|
 | `load_model_files(folder)` | Loads the two models, the category lists, the traffic tables and the route table **once**, when the website starts |
 | `predict_flight(files, airline, origin, destination, date, departure_time)` | Builds the one-row table with the **same functions used in training** (`preprocess.add_features`, `features.add_new_features`, `features.make_table`) and returns the expected delay, the probability of a delay over 15 minutes, a risk level and the estimated arrival time |
+| `check_input(...)` | Stops with a clear message for an unknown airline (including `US`), an airline that did not fly the route, or a departure time that is not a valid HHMM (0000–2359, minutes < 60) |
 | `risk_level(probability)` | low < 0.17 ≤ medium < 0.30 ≤ high |
 
 Checks:
 - `date.isoweekday()` (Monday = 1) matches the dataset's `DAY_OF_WEEK` for **100%** of flights.
-- A route that does not exist in the data raises an error instead of returning an unreliable prediction.
+- Codes are cleaned before the checks (`" jfk"` → `"JFK"`), and wrong inputs raise an error instead of returning an unreliable prediction. *Added after a review:* before this, `XX`, `US`, an airline on a route it never flew, or a time like `2475` silently returned a prediction.
+- **Holiday calendar fixed:** pandas' calendar counts Juneteenth (19 June, a federal holiday only since 2021), which the model never saw in 2015. `features.py` now uses the 2015 rules: 19 June 2026 gives `DAYS_TO_HOLIDAY` = 14 (as in 2015) instead of 0. All 2015 values are unchanged, so the models did not have to be retrained.
 
 **The year is not a feature.** The model uses month, day of week and days to the nearest US federal holiday (computed for any year). A prediction for a 2026 date therefore means "how did flights in these conditions behave in 2015?". The website should say this clearly.
 
@@ -106,15 +110,19 @@ When the flight's schedule equals the route's typical schedule, the function giv
 ## 8.8 Are the risk levels meaningful?
 Checked on the Phase 7 test predictions (model trained on train + validation, flights never seen):
 
-| Risk level | Share of flights | Really delayed (> 15 min) | Median real delay |
-|---|---|---|---|
-| Low (< 0.17) | 61.2% | **11.3%** | −7 min |
-| Medium (0.17–0.30) | 25.1% | **21.6%** | −3 min |
-| High (≥ 0.30) | 13.7% | **35.4%** | +5 min |
-| All flights | 100% | 17.2% | |
+| Risk level | Share of flights | Mean predicted probability | Really delayed (> 15 min) | Median real delay |
+|---|---|---|---|---|
+| Low (< 0.17) | 61.2% | 9.4% | **11.3%** | −7 min |
+| Medium (0.17–0.30) | 25.1% | 22.5% | **21.6%** | −3 min |
+| High (≥ 0.30) | 13.7% | 40.7% | **35.4%** | +5 min |
+| All flights | 100% | | 17.2% | |
 
 - The real delay rate **rises clearly from level to level**: a "high" flight is delayed **about 3 times as often** as a "low" one (35.4% vs 11.3%), and about 2 times the average.
-- The probabilities are also well calibrated in each level (for example, "high" flights have probabilities ≥ 0.30 and 35% of them are really delayed).
+- **Calibration** (do the probabilities match reality?), checked with the mean predicted probability per level (column added after a review):
+  - **Medium:** well calibrated (22.5% predicted, 21.6% real).
+  - **High:** the model is **too pessimistic** by about 5 points (40.7% predicted, 35.4% real).
+  - **Low:** the model is **slightly too optimistic** by about 2 points (9.4% predicted, 11.3% real).
+  - So the probabilities are a little too extreme at both ends, but they rank flights correctly and are close to reality on average. For the website, the **risk level** is more reliable than the exact percentage; if a percentage is shown, it should be rounded (for example "about 40%") and not read as exact.
 - Even in the "high" level, most flights (65%) are not delayed. The website should present the result as a **risk**, not as a yes/no answer.
 
 ---
