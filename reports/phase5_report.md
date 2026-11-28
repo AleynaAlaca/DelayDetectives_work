@@ -95,7 +95,7 @@ More trees and larger trees improve validation MAE from 18.17 to 17.94, but the 
 
 **Why this one:** it is within 0.04 min (2–3 seconds) of the best setting (17.94) but about 4× smaller and 2× faster, which matters for the website. The choice was made on validation only, before looking at the test set, and will not be changed after Phase 7.
 
-**How large is the improvement?** 0.8 minutes looks small, but the delay is only weakly related to the allowed features (the correlation matrix is computed in Phase 9): most of the delay comes from things that are unknown before the flight (weather, the aircraft's previous flight, operational problems). A clear but modest gain over the baseline is the realistic result for pre-departure information.
+**How large is the improvement?** 0.8 minutes looks small, but the delay is only weakly related to the numeric features (Phase 9: the strongest correlation is DEP_MIN, Pearson 0.099 and Spearman 0.128; categorical features such as airline, airport and route cannot enter the matrix, and a low correlation does not mean there is no information): most of the delay comes from things that are unknown before the flight (weather, the aircraft's previous flight, operational problems). A clear but modest gain over the baseline is the realistic result for pre-departure information.
 
 ### Feature importance (chosen model, gain)
 | Feature | Share |
