@@ -52,7 +52,8 @@ def check_input(files, airline, origin, destination, departure_time):
 
 
 def predict_flight(files, airline, origin, destination, date, departure_time):
-    """departure_time as HHMM, for example 1430. date as 'YYYY-MM-DD'."""
+    """departure_time as HHMM, for example 1430. date as 'YYYY-MM-DD'.
+    Any year is accepted: the year is not a model feature (see the Phase 8 report)."""
     airline = airline.strip().upper()
     origin = origin.strip().upper()
     destination = destination.strip().upper()
@@ -65,7 +66,11 @@ def predict_flight(files, airline, origin, destination, date, departure_time):
         raise ValueError("No flights on this route in the data: " + origin + " -> " + destination)
     route = route.iloc[0]
 
-    date = pd.Timestamp(date)
+    try:
+        date = pd.Timestamp(date)
+    except ValueError:
+        raise ValueError("Date must look like YYYY-MM-DD, got " + str(date))
+
     dep_min = preprocess.hhmm_to_minutes(departure_time)
     arr_min = (dep_min + int(route["ARR_OFFSET"])) % 1440
     arrival_time = (arr_min // 60) * 100 + arr_min % 60
