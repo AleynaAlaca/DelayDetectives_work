@@ -64,7 +64,7 @@ Adding a constant shift (the median of the training errors: −8.61 min for Ridg
 Both end up **almost equal to the baseline**. A shift moves every prediction by the same amount; LightGBM (l1) instead aims at the median **separately for every kind of flight** while it learns, and is clearly better (18.17).
 
 ### 3. Linear models learn almost nothing here
-Even after the shift, Ridge only matches the baseline. Delay does not change linearly with the features: an airport's effect depends on the hour and the season. Trees can combine conditions (e.g. *origin = ORD and evening and winter*); a linear model cannot. Ridge's penalty (α = 1) has no visible effect with 4 million flights, so Ridge and Linear Regression give identical results; Ridge is about 1.5–2× faster.
+Even after the shift, Ridge only matches the baseline. Delay does not change linearly with the features: an airport's effect depends on the hour and the season. Trees can combine conditions (e.g. *origin = ORD and evening and winter*); a linear model cannot. Ridge's penalty (α = 1) has no visible effect with 4 million flights, so Ridge and Linear Regression give identical results. Their training times are similar; the differences between runs are within the normal variation of the Kaggle machine.
 
 ### 4. Cyclical month helps tree models a little
 | Model | No month | Cyclical month |
@@ -95,7 +95,7 @@ More trees and larger trees improve validation MAE from 18.17 to 17.94, but the 
 
 **Why this one:** it is within 0.04 min (2–3 seconds) of the best setting (17.94) but about 4× smaller and 2× faster, which matters for the website. The choice was made on validation only, before looking at the test set, and will not be changed after Phase 7.
 
-**How large is the improvement?** 0.8 minutes looks small, but Phase 1 showed that no allowed feature has a correlation above 0.10 with the delay: most of the delay comes from things that are unknown before the flight (weather, the aircraft's previous flight, operational problems). A clear but modest gain over the baseline is the realistic result for pre-departure information.
+**How large is the improvement?** 0.8 minutes looks small, but the delay is only weakly related to the allowed features (the correlation matrix is computed in Phase 9): most of the delay comes from things that are unknown before the flight (weather, the aircraft's previous flight, operational problems). A clear but modest gain over the baseline is the realistic result for pre-departure information.
 
 ### Feature importance (chosen model, gain)
 | Feature | Share |
@@ -112,7 +112,7 @@ More trees and larger trees improve validation MAE from 18.17 to 17.94, but the 
 | `DISTANCE` | 1.9% |
 
 - **Airports** carry most of the information (58% together); **time of day** and **season** about 10% each.
-- `DISTANCE` is low because it carries almost the same information as `SCHEDULED_TIME` (correlation ≈ 0.98).
+- `DISTANCE` is low most likely because it carries almost the same information as `SCHEDULED_TIME` (longer routes have longer scheduled times; their correlation is computed in Phase 9).
 - Gain importance tends to favour columns with many different values (322 airports), so the ranking is more reliable than the exact percentages.
 
 ---
