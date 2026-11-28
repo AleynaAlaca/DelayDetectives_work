@@ -112,7 +112,7 @@ More trees and larger trees improve validation MAE from 18.17 to 17.94, but the 
 | `DISTANCE` | 1.9% |
 
 - **Airports** carry most of the information (58% together); **time of day** and **season** about 10% each.
-- `DISTANCE` is low most likely because it carries almost the same information as `SCHEDULED_TIME` (longer routes have longer scheduled times; their correlation is computed in Phase 9).
+- `DISTANCE` is low most likely because it carries almost the same information as `SCHEDULED_TIME` (longer routes have longer scheduled times; their correlation is 0.984, Phase 9).
 - Gain importance tends to favour columns with many different values (322 airports), so the ranking is more reliable than the exact percentages.
 
 ---
