@@ -208,6 +208,7 @@ test_predictions["risk"] = pd.cut(test_predictions["probability_b"], bins=[0, 0.
 
 risk_table = test_predictions.groupby("risk", observed=True).agg(
     flights=("actual_late", "size"),
+    mean_probability=("probability_b", "mean"),
     really_delayed=("actual_late", "mean"),
     median_delay=("actual_delay", "median"),
 )
