@@ -132,7 +132,7 @@ The day-based split stratified by month (Phase 3) made test and validation very 
 | **Regression** (minutes) | **MAE 17.73 min** | 1.03 min better (5.5%) |
 | **Classification** (> 15 min late) | **ROC-AUC 0.677, F1 0.367, recall 60%** | Baseline catches no delay at all (82.8% accuracy, recall 0) |
 
-The models give a **clear but modest** improvement with information known before departure. Validation and test agree, so the reported results can be trusted. Most of the delay is still caused by things that are unknown before the flight: weather, delays carried over from the aircraft's earlier flights, and operational problems.
+The models give a **clear but modest** improvement with information known before departure. Validation and test agree, so the results are not the product of a lucky validation set. Both come from the same day-based split of 2015, so they measure performance on **unseen days of the same year**; performance on another year (new schedules, new airlines, changed airports) can be lower and was not measured. Most of the delay is still caused by things that are unknown before the flight: weather, delays carried over from the aircraft's earlier flights, and operational problems.
 
 ## Outputs
 | File | Location |
