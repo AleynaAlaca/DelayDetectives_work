@@ -2,7 +2,7 @@
 
 Needs preprocess.py and features.py in the same folder, and the model files from Phase 8:
 regression_model.joblib, classification_model.joblib, categories.joblib,
-origin_traffic.csv, dest_traffic.csv, route_table.csv
+origin_traffic.csv, dest_traffic.csv, route_table.csv, airline_routes.csv
 """
 import joblib
 import pandas as pd
@@ -20,6 +20,7 @@ def load_model_files(folder):
     files["origin_traffic"] = pd.read_csv(folder + "/origin_traffic.csv", dtype=code_types)
     files["dest_traffic"] = pd.read_csv(folder + "/dest_traffic.csv", dtype=code_types)
     files["routes"] = pd.read_csv(folder + "/route_table.csv", dtype=code_types)
+    files["airline_routes"] = pd.read_csv(folder + "/airline_routes.csv", dtype=str)
     return files
 
 
@@ -33,8 +34,31 @@ def risk_level(probability):
         return "high"
 
 
+def check_input(files, airline, origin, destination, departure_time):
+    """Stop with a clear message if the input cannot be predicted."""
+    pairs = files["airline_routes"]
+
+    if airline not in set(pairs["AIRLINE"]):
+        raise ValueError("Unknown airline: " + airline)
+
+    same_flight = pairs[(pairs["AIRLINE"] == airline) &
+                        (pairs["ORIGIN_AIRPORT"] == origin) &
+                        (pairs["DESTINATION_AIRPORT"] == destination)]
+    if len(same_flight) == 0:
+        raise ValueError(airline + " did not fly " + origin + " -> " + destination + " in the data")
+
+    if departure_time < 0 or departure_time > 2359 or departure_time % 100 > 59:
+        raise ValueError("Departure time must be HHMM between 0000 and 2359, got " + str(departure_time))
+
+
 def predict_flight(files, airline, origin, destination, date, departure_time):
     """departure_time as HHMM, for example 1430. date as 'YYYY-MM-DD'."""
+    airline = airline.strip().upper()
+    origin = origin.strip().upper()
+    destination = destination.strip().upper()
+    departure_time = int(departure_time)
+    check_input(files, airline, origin, destination, departure_time)
+
     routes = files["routes"]
     route = routes[(routes["ORIGIN_AIRPORT"] == origin) & (routes["DESTINATION_AIRPORT"] == destination)]
     if len(route) == 0:
