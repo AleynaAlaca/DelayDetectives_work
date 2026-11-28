@@ -277,11 +277,11 @@ The starter code of the original plan was implemented in Phase 0 (`src/phase0_en
 2. Final training: train only, or train+val? (Suggested: train+val)
 3. Will the `criterion="absolute_error"` and winsorize experiments be in scope? (They do not extend the proposal; they count as tuning experiments)
 4. Full data or subsample? (Hardware test in Phase 5)
-5. Deadlines and report format (not in the proposal — dates will be assigned to phases)
+
 
 **How they were settled:**
 1. `MONTH`: kept as a cycle (sin/cos) after the day split; compared with "no month" in Phase 5.
 2. Final training: train + validation before the test (Phase 7).
 3. Instead of `absolute_error` trees and winsorizing: LightGBM with the `l1` objective and a "median shift" experiment for Ridge and Random Forest (Phase 5).
 4. Full data for every model (Phase 5).
-5. Settled within the group.
+
