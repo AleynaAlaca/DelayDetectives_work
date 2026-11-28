@@ -9,7 +9,11 @@ The test set is not loaded.
 Runs on Kaggle with one input attached (Add Input):
     - Phase 3 notebook output   -> train.parquet, val.parquet
 Output (in /kaggle/working):
-    preprocess.py   -> imported by Phases 5-7 (same file as src/preprocess.py)
+    preprocess.py   -> imported by Phases 5-8 (same file as src/preprocess.py)
+
+Note: steps 4.2-4.4 build the functions one by one to explain them.
+The only version used by later phases (and by the website) is src/preprocess.py;
+if a function changes, change it there.
 """
 
 # %% 4.1 — Load train and validation (not test)
