@@ -1,4 +1,45 @@
-> **Note:** This is the original project plan. The current roadmap (phases 0–8) is in the [README](../README.md).
+
+## What changed and why
+
+### Why the project does not follow the proposal exactly
+The proposal and this plan were written **before the data was examined**. The plan itself already listed risks that could change the design: the month-based split (S2), the MSE–MAE mismatch (S3) and the October airport codes (S1). Phase 1 confirmed these risks with real numbers. The goal of the project is the most reliable and best-measured result, not to repeat the first design, so the design was changed where the data showed a problem.
+
+Three rules were kept in every change:
+1. **No information known only after the flight** is used (the leakage ban of the proposal is unchanged).
+2. **Every choice is made on validation**; the test set was used once, in Phase 7, after all choices were fixed.
+3. **Every change is documented** in the report of the phase where it was made, with the numbers behind it.
+
+### Summary of changes
+| Topic | Proposal / plan | Project | Main reason | Details |
+|---|---|---|---|---|
+| Split | Months: train Jan–Aug, validation Sep–Oct, test Nov–Dec | **Days, stratified by month:** in every month 70% of days → train, 15% → validation, 15% → test | The month-based parts were very different; see below | [Phase 3](../reports/phase3_report.md) |
+| Models | Linear Regression, Decision Tree, Random Forest | Linear and Ridge Regression, Random Forest, **LightGBM** (final model) | Only LightGBM with an MAE objective clearly beat the median baseline; see below | [Phase 5](../reports/phase5_report.md) |
+| Data size | 100K pilot sample, full data if possible | **Full data** for every model (4 million training flights) | The hardware was enough; a sample would make results less reliable | [Phase 5](../reports/phase5_report.md) |
+| `MONTH` | Open question (S2) | Kept as a **cycle** (`MONTH_SIN`, `MONTH_COS`), compared with "no month" | With the day split every month is in train, so the month can be learned | [Phase 4](../reports/phase4_report.md), [Phase 5](../reports/phase5_report.md) |
+| Task | Regression only | Regression **and classification** (> 15 min late) | The website shows a delay risk; probabilities need a classifier | [Phase 6](../reports/phase6_report.md) |
+| Features | The 9 proposal features | 9 features + route, airport traffic per hour, days to the nearest holiday | All known before departure; tested on validation (MAE 17.98 → 17.88) | [Phase 6b](../reports/phase6b_report.md) |
+| Final training | Open question | Train + validation for the test (Phase 7); all data for the website model (Phase 8) | Standard practice once the choices are fixed | [Phase 7](../reports/phase7_report.md), [Phase 8](../reports/phase8_report.md) |
+| Extra phases | – | Model export for the website (Phase 8), presentation charts (Phase 9) | The model is used in a website | [README](../README.md) |
+
+### Why days instead of months?
+The month-based split of the proposal was tried first (Phase 3, first version). It produced parts that were very different from each other:
+- **Different difficulty:** about **20%** of train flights (Jan–Aug) were more than 15 minutes late, but only about **12%** of validation flights (Sep–Oct, the calmest months of the year). Validation results were therefore too optimistic (baseline MAE 15.54, against 18.80 with the day split) and did not show how the models behave in difficult months.
+- **The month could not be learned:** train only contained months 1–8, so the model never saw a September–December flight (risk S2). The test months (Nov–Dec, with the holiday season) were unlike anything in train.
+- **October problem in validation:** half of the validation set was October, the month with numeric airport codes (S1).
+
+With the day split, **every month is in all three parts**, and the parts are alike (more than 15 min late: train 18.2%, validation 17.4%, test 17.2%). **All flights of a day stay in the same part**: flights of the same day share the same weather and the same chains of delays, so splitting single flights at random would let the model "see" the test day during training.
+
+*What this costs:* the split measures performance on **unseen days of 2015**, not on a later year. This limitation is written in the Phase 3 and Phase 7 reports.
+
+### Why LightGBM?
+- **The metric is MAE, but the proposal's models minimize squared error** (risk S3). Delays are very skewed (median −5 min, mean +4.4 min, maximum 1,971 min), so these models aim at the mean and **lose to the simple median baseline** (validation MAE: Linear 20.62, Random Forest 20.34, baseline 18.80).
+- **LightGBM can minimize absolute error directly** (`objective="l1"`), which aims at the median. It was the only model that clearly beat the baseline: **18.17**, and 17.98 after tuning (17.73 on test with the final features).
+- **Speed:** trained on 4 million flights in about 20 seconds (about 1 minute with the final settings), against about 25 minutes for a limited Random Forest (50 trees, 20% of the rows per tree). A Random Forest with absolute error (the plan's suggestion in S3) is far too slow on the full data.
+- **Categories without one-hot encoding:** LightGBM uses airline, airports and route as pandas categories (no 670 one-hot columns), and an unseen category becomes "missing" safely.
+- **Small and fast for the website:** about 12 MB per model, a prediction takes milliseconds.
+- **Decision Tree:** a single tree is the simplest form of the tree models already compared (Random Forest is many trees, LightGBM is boosted trees), so it was not trained separately.
+
+LightGBM was chosen **after** comparing all models on validation, not before.
 
 # DelayDetectives — Phase-by-Phase Project Plan
 
@@ -10,7 +51,7 @@
 
 ---
 
-## 0. Proposal Summary (fixed scope — will not change)
+## 0. Proposal Summary (original scope — see "What changed and why" above)
 
 | Topic | Decision |
 |---|---|
@@ -226,10 +267,21 @@ Checklist (one cell + one line of result each):
 | Member 4 | Phase 7–8 (final, plots, report) |
 | Everyone | Phase close-out reviews, code review |
 
-## 6. Open Decisions (to be settled at the end of Phase 1)
+## 6. Starter Code for Phase 1
+
+The starter code of the original plan was implemented in Phase 0 (`src/phase0_environment_setup.py`) and Phase 1 (`src/phase1_data_audit.py`).
+
+## 7. Open Decisions (to be settled at the end of Phase 1)
 
 1. `MONTH` feature: drop or keep? (Suggested: drop + comparison experiment)
 2. Final training: train only, or train+val? (Suggested: train+val)
 3. Will the `criterion="absolute_error"` and winsorize experiments be in scope? (They do not extend the proposal; they count as tuning experiments)
 4. Full data or subsample? (Hardware test in Phase 5)
 5. Deadlines and report format (not in the proposal — dates will be assigned to phases)
+
+**How they were settled:**
+1. `MONTH`: kept as a cycle (sin/cos) after the day split; compared with "no month" in Phase 5.
+2. Final training: train + validation before the test (Phase 7).
+3. Instead of `absolute_error` trees and winsorizing: LightGBM with the `l1` objective and a "median shift" experiment for Ridge and Random Forest (Phase 5).
+4. Full data for every model (Phase 5).
+5. Settled within the group.
