@@ -1,7 +1,7 @@
 """New pre-departure features (Phase 6b). Traffic tables are learned from train only."""
 import numpy as np
 import pandas as pd
-from pandas.tseries.holiday import USFederalHolidayCalendar
+from pandas.tseries.holiday import USFederalHolidayCalendar, AbstractHolidayCalendar
 
 categorical_cols = ["AIRLINE", "ORIGIN_AIRPORT", "DESTINATION_AIRPORT", "DAY_OF_WEEK", "ROUTE"]
 model_cols = ["AIRLINE", "ORIGIN_AIRPORT", "DESTINATION_AIRPORT", "DAY_OF_WEEK",
@@ -28,11 +28,18 @@ def learn_traffic_tables(train):
     return origin, dest
 
 
+class Holidays2015Rules(AbstractHolidayCalendar):
+    """US federal holidays as they were in 2015 (the training year).
+    Juneteenth (19 June) became a federal holiday in 2021, so it is removed:
+    the model never saw it during training."""
+    rules = [rule for rule in USFederalHolidayCalendar.rules if "Juneteenth" not in rule.name]
+
+
 def days_to_holiday(dates):
-    """Days to the nearest US federal holiday, for any year."""
+    """Days to the nearest US federal holiday (2015 rules), for any year."""
     start = str(dates.min().year - 1) + "-12-01"
     end = str(dates.max().year + 1) + "-01-31"
-    holidays = USFederalHolidayCalendar().holidays(start=start, end=end)
+    holidays = Holidays2015Rules().holidays(start=start, end=end)
     distance = {}
     for day in dates.unique():
         distance[day] = int(np.abs((holidays - day).days).min())
