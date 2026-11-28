@@ -3,7 +3,7 @@
 **Status:** ✅ Done · **Date:** 2026-11-27 · **Code:** `src/phase2_airport_fix.py` · **Mapping:** [`results/airport_id_map.csv`](../results/airport_id_map.csv)
 
 ## Goal
-In October 2015 all 486,165 flights store the origin and destination airports as numeric BTS airport IDs (e.g. `14747`) instead of three-letter IATA codes (e.g. `SEA`). Phase 1 showed this affects half of the validation set. This phase replaces the 307 numeric codes with IATA codes **without losing any row**.
+In October 2015 all 486,165 flights store the origin and destination airports as numeric BTS airport IDs (e.g. `14747`) instead of three-letter IATA codes (e.g. `SEA`). Phase 1 showed this affects 486,165 flights (8.4% of all flights). With the day-based split (Phase 3), October days are spread over train, validation and test, so all three parts would be affected. This phase replaces the 307 numeric codes with IATA codes **without losing any row**.
 
 ## The difficulty
 `airports.csv` contains IATA codes but **no** numeric IDs, so the answer is not in the dataset. It was found in two independent ways:
@@ -113,4 +113,4 @@ Differences of 1–2 miles are consistent with rounding or a small BTS distance 
 | `flights_fixed.parquet` (5,819,079 × 31) | Kaggle notebook output; **not** in GitHub; input for Phase 3 |
 
 ## Next phase
-**Phase 3 — Cleaning, Filtering and Split:** remove cancelled and diverted flights, keep only the allowed columns, split into train (Jan–Aug), validation (Sep–Oct) and test (Nov–Dec), and lock the test set.
+**Phase 3 — Cleaning, Filtering and Split:** remove cancelled and diverted flights, keep only the allowed columns, split by day stratified by month (70% train, 15% validation, 15% test of the days in every month), and lock the test set.
