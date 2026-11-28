@@ -3,9 +3,8 @@ data/
 *.csv
 *.parquet
 *.zip
-# Allow small CSVs we produce (result tables, airport mapping)
+# Allow small CSVs we produce (result tables, website tables)
 !results/*.csv
-!data/interim/airport_id_map.csv
 !model/*.csv
 
 # --- Model files (only the final models in model/ are kept) ---
