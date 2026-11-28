@@ -226,39 +226,7 @@ Checklist (one cell + one line of result each):
 | Member 4 | Phase 7–8 (final, plots, report) |
 | Everyone | Phase close-out reviews, code review |
 
-## 6. Starter Code for Phase 1
-
-```python
-import pandas as pd, numpy as np
-
-# Read airport columns as strings because of the October issue
-df = pd.read_csv(
-    "data/raw/flights.csv",
-    dtype={"ORIGIN_AIRPORT": "string", "DESTINATION_AIRPORT": "string"},
-    low_memory=False,
-)
-df.to_parquet("data/interim/flights.parquet")
-
-print(df.shape)                                    # (5819079, 31)
-is_num = df["ORIGIN_AIRPORT"].str.fullmatch(r"\d+")
-print(df.loc[is_num, "MONTH"].value_counts())      # only October expected (10: 486165?)
-
-ok = df[(df.CANCELLED == 0) & (df.DIVERTED == 0)]
-print(len(ok))                                     # 5714008 expected
-print(ok["ARRIVAL_DELAY"].isna().sum())            # 0 expected
-
-feat = ["AIRLINE","ORIGIN_AIRPORT","DESTINATION_AIRPORT","MONTH","DAY_OF_WEEK",
-        "SCHEDULED_DEPARTURE","SCHEDULED_ARRIVAL","SCHEDULED_TIME","DISTANCE"]
-print(ok[feat].isna().sum())                       # SCHEDULED_TIME: 6 expected
-print(ok["ARRIVAL_DELAY"].describe(percentiles=[.01,.05,.25,.5,.75,.95,.99]))
-
-train = ok[ok.MONTH <= 8]
-base = train["ARRIVAL_DELAY"].median()
-val = ok[ok.MONTH.isin([9, 10])]
-print("baseline val MAE:", (val["ARRIVAL_DELAY"] - base).abs().mean())
-```
-
-## 7. Open Decisions (to be settled at the end of Phase 1)
+## 6. Open Decisions (to be settled at the end of Phase 1)
 
 1. `MONTH` feature: drop or keep? (Suggested: drop + comparison experiment)
 2. Final training: train only, or train+val? (Suggested: train+val)
