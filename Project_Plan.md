@@ -1,3 +1,4 @@
+> **Note:** This is the original project plan, written before any code was run. The current roadmap (phases 0–9) is in the [README](../README.md). The section **"What changed and why"** right below explains where and why the project differs from this plan and from the proposal; the rest of the document is kept as it was written.
 
 ## What changed and why
 
@@ -13,7 +14,7 @@ Three rules were kept in every change:
 | Topic | Proposal / plan | Project | Main reason | Details |
 |---|---|---|---|---|
 | Split | Months: train Jan–Aug, validation Sep–Oct, test Nov–Dec | **Days, stratified by month:** in every month 70% of days → train, 15% → validation, 15% → test | The month-based parts were very different; see below | [Phase 3](../reports/phase3_report.md) |
-| Models | Linear Regression, Decision Tree, Random Forest | Linear and Ridge Regression, Random Forest, **LightGBM** (final model) | Only LightGBM with an MAE objective clearly beat the median baseline; see below | [Phase 5](../reports/phase5_report.md) |
+| Models | Linear Regression, Decision Tree, Random Forest | Linear and Ridge Regression, Random Forest, **LightGBM** (final model); CatBoost compared afterwards | Only LightGBM with an MAE objective clearly beat the median baseline; see below | [Phase 5](../reports/phase5_report.md) |
 | Data size | 100K pilot sample, full data if possible | **Full data** for every model (4 million training flights) | The hardware was enough; a sample would make results less reliable | [Phase 5](../reports/phase5_report.md) |
 | `MONTH` | Open question (S2) | Kept as a **cycle** (`MONTH_SIN`, `MONTH_COS`), compared with "no month" | With the day split every month is in train, so the month can be learned | [Phase 4](../reports/phase4_report.md), [Phase 5](../reports/phase5_report.md) |
 | Task | Regression only | Regression **and classification** (> 15 min late) | The website shows a delay risk; probabilities need a classifier | [Phase 6](../reports/phase6_report.md) |
@@ -39,7 +40,7 @@ With the day split, **every month is in all three parts**, and the parts are ali
 - **Small and fast for the website:** about 12 MB per model, a prediction takes milliseconds.
 - **Decision Tree:** a single tree is the simplest form of the tree models already compared (Random Forest is many trees, LightGBM is boosted trees), so it was not trained separately.
 
-LightGBM was chosen **after** comparing all models on validation, not before.
+LightGBM was chosen **after** comparing all models on validation, not before. CatBoost was compared later on validation with a decision rule written in advance ([Phase 6c](../reports/phase6c_report.md)): equal for classification, worse for regression (18.02 vs 17.88), and about 70 times slower, so LightGBM stayed final.
 
 # DelayDetectives — Phase-by-Phase Project Plan
 
@@ -277,11 +278,11 @@ The starter code of the original plan was implemented in Phase 0 (`src/phase0_en
 2. Final training: train only, or train+val? (Suggested: train+val)
 3. Will the `criterion="absolute_error"` and winsorize experiments be in scope? (They do not extend the proposal; they count as tuning experiments)
 4. Full data or subsample? (Hardware test in Phase 5)
-
+5. Deadlines and report format (not in the proposal — dates will be assigned to phases)
 
 **How they were settled:**
 1. `MONTH`: kept as a cycle (sin/cos) after the day split; compared with "no month" in Phase 5.
 2. Final training: train + validation before the test (Phase 7).
 3. Instead of `absolute_error` trees and winsorizing: LightGBM with the `l1` objective and a "median shift" experiment for Ridge and Random Forest (Phase 5).
 4. Full data for every model (Phase 5).
-
+5. Settled within the group.
