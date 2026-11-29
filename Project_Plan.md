@@ -1,4 +1,4 @@
-> **Note:** This is the original project plan, written before any code was run. The current roadmap (phases 0–9) is in the [README](../README.md). The section **"What changed and why"** right below explains where and why the project differs from this plan and from the proposal; the rest of the document is kept as it was written.
+
 
 ## What changed and why
 
