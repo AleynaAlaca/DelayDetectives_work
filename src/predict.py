@@ -47,12 +47,17 @@ def check_input(files, airline, origin, destination, departure_time):
     if len(same_flight) == 0:
         raise ValueError(airline + " did not fly " + origin + " -> " + destination + " in the data")
 
-    if departure_time < 0 or departure_time > 2359 or departure_time % 100 > 59:
-        raise ValueError("Departure time must be HHMM between 0000 and 2359, got " + str(departure_time))
+    check_time("Departure time", departure_time)
 
 
-def predict_flight(files, airline, origin, destination, date, departure_time):
-    """departure_time as HHMM, for example 1430. date as 'YYYY-MM-DD'.
+def check_time(name, hhmm):
+    if hhmm < 0 or hhmm > 2359 or hhmm % 100 > 59:
+        raise ValueError(name + " must be HHMM between 0000 and 2359, got " + str(hhmm))
+
+
+def predict_flight(files, airline, origin, destination, date, departure_time, arrival_time=None):
+    """departure_time and arrival_time as HHMM, for example 1430. date as 'YYYY-MM-DD'.
+    arrival_time is the arrival on the ticket (optional); without it, the route's typical arrival is used.
     Any year is accepted: the year is not a model feature (see the Phase 8 report)."""
     airline = airline.strip().upper()
     origin = origin.strip().upper()
@@ -72,7 +77,14 @@ def predict_flight(files, airline, origin, destination, date, departure_time):
         raise ValueError("Date must look like YYYY-MM-DD, got " + str(date))
 
     dep_min = preprocess.hhmm_to_minutes(departure_time)
-    arr_min = (dep_min + int(route["ARR_OFFSET"])) % 1440
+    if arrival_time is None:
+        arr_min = (dep_min + int(route["ARR_OFFSET"])) % 1440
+        arrival_source = "route_table"
+    else:
+        arrival_time = int(arrival_time)
+        check_time("Arrival time", arrival_time)
+        arr_min = preprocess.hhmm_to_minutes(arrival_time)
+        arrival_source = "ticket"
     arrival_time = (arr_min // 60) * 100 + arr_min % 60
 
     flight = pd.DataFrame({
@@ -93,9 +105,20 @@ def predict_flight(files, airline, origin, destination, date, departure_time):
 
     delay = float(files["regression"].predict(X)[0])
     probability = float(files["classification"].predict_proba(X)[0, 1])
+
+    # Predicted arrival = scheduled arrival + predicted delay (local clock at the destination)
+    scheduled_day = 1 if arr_min < dep_min else 0
+    predicted_min = arr_min + round(delay)
+    predicted_day = scheduled_day + predicted_min // 1440
+    predicted_min = predicted_min % 1440
+
     return {
         "expected_delay_min": round(delay, 1),
         "delay_probability": round(probability, 3),
         "risk": risk_level(probability),
         "arrival_time": int(arrival_time),
+        "arrival_source": arrival_source,
+        "scheduled_arrival_day": scheduled_day,
+        "predicted_arrival_time": int((predicted_min // 60) * 100 + predicted_min % 60),
+        "predicted_arrival_day": int(predicted_day),
     }
