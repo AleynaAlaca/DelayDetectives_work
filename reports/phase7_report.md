@@ -56,8 +56,10 @@ The day-based split stratified by month (Phase 3) made test and validation very 
 | Model | Threshold | Accuracy | Precision | Recall | F1 | ROC-AUC | Log loss |
 |---|---|---|---|---|---|---|---|
 | Baseline | 0.50 | 0.828 | 0.000 | 0.000 | 0.000 | 0.500 | 0.459 |
-| **LightGBM CE — B (final)** | **0.17** | 0.646 | **0.265** | **0.599** | **0.367** | **0.677** | **0.432** |
-| LightGBM CE — A (reference) | 0.18 | 0.645 | 0.264 | 0.598 | 0.367 | 0.678 | 0.429 |
+| **LightGBM CE — B (final)** | **0.17** | 0.646 | **0.265** | **0.599** | **0.367** | 0.677 | 0.432 |
+| LightGBM CE — A (reference) | 0.18 | 0.645 | 0.264 | 0.598 | 0.367 | **0.678** | **0.429** |
+
+*Bold = better of A and B. With four decimals: ROC-AUC 0.6774 (B) vs 0.6784 (A), log loss 0.4317 vs 0.4294, F1 0.3673 vs 0.3667.*
 
 | | Validation | Test |
 |---|---|---|
@@ -74,7 +76,8 @@ The day-based split stratified by month (Phase 3) made test and validation very 
 - **26.5% of flagged flights are really delayed** (precision), against 17.2% for a random flight: a warning means about **1.5×** the average risk.
 - About **2.8 false alarms per correct warning**, the same as on validation.
 - Log loss is better than the baseline (0.432 vs 0.459): the probabilities carry real information, which matters for showing them on the website.
-- F1 and ROC-AUC are slightly lower than on validation. This is expected: the threshold was chosen to maximise F1 on validation, so the validation F1 was slightly optimistic.
+- F1 is slightly lower than on validation (0.373 → 0.367). This is expected: the threshold was chosen to maximise F1 on validation, so the validation F1 was slightly optimistic.
+- ROC-AUC does not depend on the threshold, so that explanation does not apply to it. It is also slightly lower for B (0.680 → 0.677), which fits the selection effect described below.
 
 ---
 
@@ -91,7 +94,7 @@ The day-based split stratified by month (Phase 3) made test and validation very 
 1. **Selection effect:** versions A, B and C were compared on the same validation set and the best one was kept. The winner of such a comparison usually looks a little better than it really is; an independent test set removes that luck. This is exactly why a separate test set is kept.
 2. **More data helped version A too:** A's ROC-AUC rose from 0.672 (validation, trained on train) to 0.678 (test, trained on train + validation). With more examples the model may learn route effects from the two airport columns by itself. This explanation is a hypothesis; the experiment cannot prove it.
 
-**The final choice stays B**: it was fixed before the test, changing it now would turn the test set into a selection tool, and B is not worse than A on either task (better for regression, equal for classification). Using the same features for both tasks also keeps the website simpler.
+**The final choice stays B**: it was fixed before the test, changing it now would turn the test set into a selection tool, and B is better for regression and practically equal for classification (on test A is ahead by 0.001 ROC-AUC and 0.002 log loss, B by 0.0006 F1). Using the same features for both tasks also keeps the website simpler.
 
 ---
 
@@ -133,6 +136,8 @@ The day-based split stratified by month (Phase 3) made test and validation very 
 | **Classification** (> 15 min late) | **ROC-AUC 0.677, F1 0.367, recall 60%** | Baseline catches no delay at all (82.8% accuracy, recall 0) |
 
 The models give a **clear but modest** improvement with information known before departure. Validation and test agree, so the results are not the product of a lucky validation set. Both come from the same day-based split of 2015, so they measure performance on **unseen days of the same year**; performance on another year (new schedules, new airlines, changed airports) can be lower and was not measured. Most of the delay is still caused by things that are unknown before the flight: weather, delays carried over from the aircraft's earlier flights, and operational problems.
+
+**Note (added after Phase 8b):** the numbers in this report belong to version B with 14 columns. The website models leave out `DAYS_TO_HOLIDAY` ([Phase 8b](phase8b_report.md)) and were not tested again; on validation they differ from version B by 0.025 min MAE and 0.008 ROC-AUC.
 
 ## Outputs
 | File | Location |
