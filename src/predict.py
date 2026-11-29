@@ -53,7 +53,8 @@ def check_input(files, airline, origin, destination, departure_time):
 
 def predict_flight(files, airline, origin, destination, date, departure_time):
     """departure_time as HHMM, for example 1430. date as 'YYYY-MM-DD'.
-    Any year is accepted: the year is not a model feature (see the Phase 8 report)."""
+    Any year is accepted: the year is not a model feature (see the Phase 8 report).
+    Only the day of the date is used; a time written after it is ignored."""
     airline = airline.strip().upper()
     origin = origin.strip().upper()
     destination = destination.strip().upper()
@@ -67,7 +68,7 @@ def predict_flight(files, airline, origin, destination, date, departure_time):
     route = route.iloc[0]
 
     try:
-        date = pd.Timestamp(date)
+        date = pd.Timestamp(date).normalize()
     except ValueError:
         raise ValueError("Date must look like YYYY-MM-DD, got " + str(date))
 
@@ -89,7 +90,7 @@ def predict_flight(files, airline, origin, destination, date, departure_time):
     })
     flight = preprocess.add_features(flight)
     flight = features.add_new_features(flight, files["origin_traffic"], files["dest_traffic"])
-    X = features.make_table(flight, files["categories"])
+    X = features.make_table(flight, files["categories"], features.website_cols)
 
     delay = float(files["regression"].predict(X)[0])
     probability = float(files["classification"].predict_proba(X)[0, 1])

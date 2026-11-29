@@ -2,7 +2,8 @@
 Phase 8 — Model Export for the Website
 
 The final models are retrained on all data (train + validation + test) with the settings fixed in Phase 7.
-No model choice is made here; the measured performance is the one reported in Phase 7.
+One feature is left out for the website, DAYS_TO_HOLIDAY: together with the month and the day of week
+it points to single days of 2015 (Phase 8b, measured on validation). The test set is not opened again.
 
 Runs on Kaggle with these inputs attached (Add Input):
     - Phase 3 notebook output    -> train.parquet, val.parquet, test.parquet
@@ -49,13 +50,13 @@ all_data = preprocess.add_features(all_data)
 os.makedirs("/kaggle/working/model", exist_ok=True)
 print("all data:", all_data.shape, "| days:", all_data["DATE"].nunique())
 
-# %% 8.2 — Version B features (learned from all data)
+# %% 8.2 — Website features: version B without DAYS_TO_HOLIDAY (tables learned from all data)
 all_b = features.add_hour_and_route(all_data)
 origin_traffic, dest_traffic = features.learn_traffic_tables(all_b)
 all_b = features.add_new_features(all_b, origin_traffic, dest_traffic)
 
 categories = features.learn_categories(all_b)
-X_all = features.make_table(all_b, categories)
+X_all = features.make_table(all_b, categories, features.website_cols)
 
 y_reg = all_b["ARRIVAL_DELAY"]
 y_clf = (y_reg > 15).astype(int)
@@ -198,7 +199,8 @@ for name, keys in [("route only", route_keys), ("airline + route", airline_keys)
     offset_error = (all_b["ARR_OFFSET"] - typical["ARR_OFFSET"]).abs().mean()
     print(name, "| scheduled time error:", round(time_error, 2), "min | arrival offset error:", round(offset_error, 2), "min")
 
-# %% 8.8 — Risk levels, checked on the Phase 7 test predictions (model never saw these flights)
+# %% 8.8 — Risk levels, checked on the Phase 7 test predictions (version B with DAYS_TO_HOLIDAY;
+#          the same table for the website features is measured on validation in Phase 8b)
 for folder, subfolders, files_in in os.walk("/kaggle/input"):
     if "phase7_test_predictions.parquet" in files_in:
         test_predictions = pd.read_parquet(folder + "/phase7_test_predictions.parquet")

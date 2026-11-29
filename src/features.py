@@ -8,6 +8,10 @@ model_cols = ["AIRLINE", "ORIGIN_AIRPORT", "DESTINATION_AIRPORT", "DAY_OF_WEEK",
               "DEP_MIN", "ARR_MIN", "SCHEDULED_TIME", "DISTANCE", "MONTH_SIN", "MONTH_COS",
               "ROUTE", "ORIGIN_HOUR_FLIGHTS", "DEST_HOUR_FLIGHTS", "DAYS_TO_HOLIDAY"]
 
+# The website models (Phase 8) do not use DAYS_TO_HOLIDAY: together with the month and the
+# day of week it points to single days of 2015 (Phase 8b). Phases 6b and 7 use model_cols.
+website_cols = [col for col in model_cols if col != "DAYS_TO_HOLIDAY"]
+
 
 def add_hour_and_route(data):
     """Needs DEP_MIN and ARR_MIN from preprocess.add_features."""
@@ -62,9 +66,9 @@ def learn_categories(train):
     return categories
 
 
-def make_table(data, categories):
+def make_table(data, categories, cols=model_cols):
     """Model input. Categories not seen in train become NaN."""
-    table = data[model_cols].copy()
+    table = data[cols].copy()
     for col in categorical_cols:
         table[col] = pd.Categorical(table[col], categories=categories[col])
     return table

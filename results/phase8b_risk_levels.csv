@@ -1,0 +1,4 @@
+risk,flights,mean_probability,really_delayed,median_delay,share_of_flights
+low,487739,0.099,0.112,-7.0,0.571
+medium,238665,0.225,0.214,-3.0,0.279
+high,127573,0.398,0.334,3.0,0.149
