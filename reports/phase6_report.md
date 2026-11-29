@@ -96,7 +96,7 @@ LightGBM ranks flights better than Logistic Regression (ROC-AUC 0.672 vs 0.635; 
 - **Both make the probabilities less accurate:** mean predicted probability 0.445 (weighted) and 0.347 (focal) vs a real delayed share of 0.174; log loss rises from 0.436 to 0.624 and 0.517. The class weight pushes all probabilities up; focal loss pushes them toward 0.5 because it stops "caring" about easy, clearly on-time flights.
 - Focal loss was also 3.6× slower (custom objective computed in Python).
 
-**Why focal loss did not help here:** it was designed for problems where the classes are clearly separable but the minority class is rare (e.g. finding small objects in images). In this problem the limit is not the class imbalance but the **information**: pre-departure features only weakly predict delays (Phase 9: no numeric feature has a Pearson correlation above 0.10 with the delay; the strongest Spearman correlation is 0.13). Focusing on hard examples cannot find information that is not in the data.
+**Why focal loss did not help here:** it was designed for problems where the classes are clearly separable but the minority class is rare (e.g. finding small objects in images). In this problem the limit is not the class imbalance but the **information**: pre-departure features only weakly predict delays (even the best model reaches a ROC-AUC of only 0.67, and no numeric feature has a correlation above 0.10 with the delay, Phase 9). Focusing on hard examples cannot find information that is not in the data.
 
 ### 3. A low threshold is needed
 The best thresholds (0.17–0.18 for unweighted models) are close to the delayed share (18%): the model raises a warning when a flight is riskier than an average flight.
