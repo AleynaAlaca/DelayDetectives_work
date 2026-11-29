@@ -15,20 +15,22 @@ const CONFIG = {
   API_URL: null,
   DATA_DIR: "../model",
 
-  // Risk levels: thresholds from src/predict.py, measured rates from results/phase8_risk_levels.csv.
+  // Risk levels: thresholds from src/predict.py, measured rates from results/phase8b_risk_levels.csv
+  // (validation days, website features).
   RISK_LEVELS: [
-    { key: "low", name: "Low risk", range: "below 17%", from: 0, share: 0.612, delayed: 0.113 },
-    { key: "medium", name: "Medium risk", range: "17% to 30%", from: 0.17, share: 0.251, delayed: 0.216 },
-    { key: "high", name: "High risk", range: "30% and above", from: 0.30, share: 0.137, delayed: 0.354 },
+    { key: "low", name: "Low risk", range: "below 17%", from: 0, share: 0.571, delayed: 0.112 },
+    { key: "medium", name: "Medium risk", range: "17% to 30%", from: 0.17, share: 0.279, delayed: 0.214 },
+    { key: "high", name: "High risk", range: "30% and above", from: 0.30, share: 0.149, delayed: 0.334 },
   ],
-  AVERAGE_DELAYED: 0.172,
+  AVERAGE_DELAYED: 0.174,
   METER_MAX: 0.60,
 
-  // Numbers from the Phase 7 and Phase 8 reports. Update here if the final model changes.
+  // Numbers from the Phase 8 and Phase 8b reports (validation, website features).
+  // Update here if the final model changes.
   FACTS: [
     { label: "Flights learned from", value: "5.7 million", note: "every usable US domestic flight of 2015" },
-    { label: "Typical error", value: "17.7 min", note: "always guessing “5 min early” gives 18.8 min" },
-    { label: "Ranking quality (ROC-AUC)", value: "0.68", note: "0.5 is a coin flip, 1.0 is perfect" },
+    { label: "Typical error", value: "17.9 min", note: "always guessing “5 min early” gives 18.8 min" },
+    { label: "Ranking quality (ROC-AUC)", value: "0.67", note: "0.5 is a coin flip, 1.0 is perfect" },
     { label: "Coverage", value: "4,657 routes", note: "13 airlines, 322 airports" },
   ],
 
