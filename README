@@ -36,7 +36,7 @@ Models are compared against a simple median baseline. The final model will be us
 | 6c | CatBoost comparison (validation only, added after Phase 7) | ✅ Done | [phase6c_report.md](reports/phase6c_report.md) |
 | 7 | Final test evaluation | ✅ Done | [phase7_report.md](reports/phase7_report.md) |
 | 8 | Model export for the website | ✅ Done | [phase8_report.md](reports/phase8_report.md) |
-| 9 | Presentation charts | ⏳ | |
+| 9 | Presentation charts | ✅ Done | [phase9_report.md](reports/phase9_report.md) |
 
 ## Reproducing
 
