@@ -95,7 +95,7 @@ More trees and larger trees improve validation MAE from 18.17 to 17.94, but the 
 
 **Why this one:** it is within 0.04 min (2–3 seconds) of the best setting (17.94) but about 4× smaller and 2× faster, which matters for the website. The choice was made on validation only, before looking at the test set, and will not be changed after Phase 7.
 
-**How large is the improvement?** 0.8 minutes looks small, but the delay is only weakly related to the numeric features (Phase 9: the strongest correlation is DEP_MIN, Pearson 0.099 and Spearman 0.128; categorical features such as airline, airport and route cannot enter the matrix, and a low correlation does not mean there is no information): most of the delay comes from things that are unknown before the flight (weather, the aircraft's previous flight, operational problems). A clear but modest gain over the baseline is the realistic result for pre-departure information.
+**How large is the improvement?** 0.8 minutes looks small, but the delay is only weakly related to the allowed features: in the correlation matrix of Phase 9 no numeric feature reaches 0.10 (the strongest is the departure time, r = 0.099), and most of the delay comes from things that are unknown before the flight (weather, the aircraft's previous flight, operational problems). A clear but modest gain over the baseline is the realistic result for pre-departure information.
 
 ### Feature importance (chosen model, gain)
 | Feature | Share |
@@ -112,7 +112,7 @@ More trees and larger trees improve validation MAE from 18.17 to 17.94, but the 
 | `DISTANCE` | 1.9% |
 
 - **Airports** carry most of the information (58% together); **time of day** and **season** about 10% each.
-- `DISTANCE` is low most likely because it carries almost the same information as `SCHEDULED_TIME` (longer routes have longer scheduled times; their correlation is 0.984, Phase 9).
+- `DISTANCE` is low most likely because it carries almost the same information as `SCHEDULED_TIME` (their correlation is 0.984 on train, Phase 9).
 - Gain importance tends to favour columns with many different values (322 airports), so the ranking is more reliable than the exact percentages.
 
 ---
