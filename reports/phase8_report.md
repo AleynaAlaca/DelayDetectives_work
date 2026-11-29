@@ -150,7 +150,8 @@ First checked on the Phase 7 test predictions of **version B with 14 columns** (
 import predict
 files = predict.load_model_files("model")
 predict.predict_flight(files, "AA", "JFK", "LAX", "2026-12-23", 1900)
-# {'expected_delay_min': -1.7, 'delay_probability': 0.309, 'risk': 'high', 'arrival_time': 2219}
+# {'expected_delay_min': -1.7, 'delay_probability': 0.309, 'risk': 'high', 'arrival_time': 2219,
+#  'arrival_source': 'route_table', 'scheduled_arrival_day': 0, 'predicted_arrival_time': 2217, 'predicted_arrival_day': 0}
 ```
 The library versions must match [requirements.txt](../requirements.txt) (especially `lightgbm` and `scikit-learn`), otherwise the saved models may not load.
 
