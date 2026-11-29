@@ -64,7 +64,7 @@ Three feature versions, with the **same models and settings** as Phases 5 and 6,
 
 - Version A reproduces Phases 5 and 6 exactly (17.98; 0.6721; 0.3651) — the comparison is set up correctly.
 - **B improves both tasks:** MAE −0.10 min (total gain over the 18.80 baseline: 0.92 min), ROC-AUC +0.008, F1 +0.008.
-- **C does not improve on B:** worse for regression (17.912 vs 17.877) and only a negligible difference for classification (F1 +0.0009, log loss −0.0006, ROC-AUC identical). Possible reasons: the route effect is already learned from the `ROUTE` category, and the in-sample leak makes the model trust the encoding more than it deserves on rare routes. **Because of this leak, version C was not tested fairly**: the result shows that this version of target encoding did not help, not that target encoding in general cannot help.
+- **C does not improve on B:** worse for regression (17.912 vs 17.877) and only a negligible difference for classification (F1 +0.0009, log loss −0.0006, ROC-AUC identical). Possible reasons: the route effect is already learned from the `ROUTE` category, and the in-sample leak makes the model trust the encoding more than it deserves on rare routes. **Because of this leak, version C was not tested fairly**: the result shows that this version of target encoding did not help, not that target encoding in general cannot help. *Follow-up:* CatBoost's leak-free target statistics were tested in [Phase 6c](phase6c_report.md) and did not beat LightGBM either (validation MAE 18.02 vs 17.88; ROC-AUC 0.679 vs 0.680).
 - Testing B and C separately mattered: adding all features at once would have hidden that the route history does not help.
 
 ## Decision: version B
