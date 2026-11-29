@@ -1,0 +1,31 @@
+split,evaluated_on,model,month,flights,baseline_mae,val_mae,gain,gain_percent
+day-based,own validation,Ridge + median shift,no,853977,18.8,18.79,0.0,0.01
+day-based,own validation,LightGBM (l2),no,853977,18.8,20.37,-1.57,-8.37
+day-based,own validation,LightGBM (l1),no,853977,18.8,18.23,0.56,2.99
+day-based,own validation,LightGBM (l1),cyclical,853977,18.8,18.17,0.63,3.33
+day-based,own validation,LightGBM (l1) chosen settings,no,853977,18.8,18.01,0.79,4.2
+day-based,own validation,LightGBM (l1) chosen settings,cyclical,853977,18.8,17.98,0.82,4.34
+month-based,own validation,Ridge + median shift,no,801657,15.69,16.24,-0.55,-3.53
+month-based,own validation,LightGBM (l2),no,801657,15.69,19.45,-3.76,-23.97
+month-based,own validation,LightGBM (l1),no,801657,15.69,15.3,0.38,2.43
+month-based,own validation,LightGBM (l1),cyclical,801657,15.69,15.35,0.34,2.14
+month-based,own validation,LightGBM (l1) chosen settings,no,801657,15.69,15.18,0.5,3.19
+month-based,own validation,LightGBM (l1) chosen settings,cyclical,801657,15.69,15.35,0.33,2.11
+day-based,common Sep-Oct days,LightGBM (l1) chosen settings,no,137619,14.55,13.73,0.82,5.62
+day-based,common Sep-Oct days,LightGBM (l1) chosen settings,cyclical,137619,14.55,13.52,1.03,7.08
+month-based,common Sep-Oct days,LightGBM (l1) chosen settings,no,137619,14.75,14.21,0.54,3.69
+month-based,common Sep-Oct days,LightGBM (l1) chosen settings,cyclical,137619,14.75,14.37,0.38,2.54
+next month,month 4,LightGBM (l1) chosen settings,no,400555,17.85,17.69,0.16,0.9
+next month,month 4,LightGBM (l1) chosen settings,cyclical,400555,17.85,18.27,-0.43,-2.39
+next month,month 5,LightGBM (l1) chosen settings,no,422305,19.61,19.06,0.54,2.78
+next month,month 5,LightGBM (l1) chosen settings,cyclical,422305,19.61,19.05,0.56,2.85
+next month,month 6,LightGBM (l1) chosen settings,no,412100,22.17,21.59,0.58,2.62
+next month,month 6,LightGBM (l1) chosen settings,cyclical,412100,22.17,21.67,0.49,2.22
+next month,month 7,LightGBM (l1) chosen settings,no,446031,20.21,19.45,0.76,3.77
+next month,month 7,LightGBM (l1) chosen settings,cyclical,446031,20.21,19.42,0.8,3.94
+next month,month 8,LightGBM (l1) chosen settings,no,443303,18.57,17.83,0.74,3.97
+next month,month 8,LightGBM (l1) chosen settings,cyclical,443303,18.57,17.81,0.76,4.12
+next month,month 9,LightGBM (l1) chosen settings,no,384064,15.72,15.16,0.56,3.56
+next month,month 9,LightGBM (l1) chosen settings,cyclical,384064,15.72,15.01,0.71,4.53
+next month,month 10,LightGBM (l1) chosen settings,no,417593,15.65,14.95,0.7,4.46
+next month,month 10,LightGBM (l1) chosen settings,cyclical,417593,15.65,15.38,0.28,1.76
