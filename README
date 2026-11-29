@@ -33,6 +33,7 @@ Models are compared against a simple median baseline. The final model will be us
 | 5 | Regression model comparison (validation only) | ✅ Done | [phase5_report.md](reports/phase5_report.md) |
 | 6 | Classification model comparison (validation only) | ✅ Done | [phase6_report.md](reports/phase6_report.md) |
 | 6b | Feature engineering (validation only) | ✅ Done | [phase6b_report.md](reports/phase6b_report.md) |
+| 6c | CatBoost comparison (validation only, added after Phase 7) | ✅ Done | [phase6c_report.md](reports/phase6c_report.md) |
 | 7 | Final test evaluation | ✅ Done | [phase7_report.md](reports/phase7_report.md) |
 | 8 | Model export for the website | ✅ Done | [phase8_report.md](reports/phase8_report.md) |
 | 9 | Presentation charts | ⏳ | |
@@ -49,6 +50,7 @@ Code runs on Kaggle notebooks (one notebook per phase). Inputs are attached with
 | 3 | Phase 2 output (`flights_fixed.parquet`) |
 | 4 | Phase 3 output (`train/val.parquet`) |
 | 5, 6, 6b | Phase 3 output, Phase 4 output (`preprocess.py`) |
+| 6c | Phase 3, Phase 4, Phase 6b output (`features.py`); CPU |
 | 7 | Phase 3, Phase 4, Phase 6b output (`features.py`) |
 | 8 | Phase 3, Phase 4, Phase 6b, Phase 7 output (`phase7_test_predictions.parquet`), `usdot/flight-delays` |
 
